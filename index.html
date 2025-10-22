@@ -27,48 +27,37 @@
         padding: 16px;
         border-left: 1px solid #ddd;
         box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
-      }
-      .chat-box {
-        height: 200px;
-        overflow-y: auto;
-        font-size: 14px;
-        line-height: 1.4;
-        flex-grow: 1;
-      }
-      .chat-line {
-        display: flex;
-        align-items: center;
-        margin-bottom: 6px;
-      }
-      .chat-ava {
-        width: 14px;
-        height: 14px;
-        background: #ccc;
-        border-radius: 50%;
-        margin-right: 6px;
-        flex-shrink: 0;
-      }
-      .chat-input {
-        margin-top: 6px;
-        display: flex;
-      }
-      .chat-input input {
-        flex: 1;
-        padding: 6px;
-        font-size: 14px;
-      }
-      .chat-input button {
-        padding: 6px 10px;
-        margin-left: 4px;
-        font-size: 14px;
       }
       .img-placeholder {
         width: 120px;
         height: 80px;
         background: #ccc;
         margin-top: 6px;
+      }
+      .reviews {
+        margin-top: 6px;
+        padding-left: 12px;
+        font-size: 13px;
+      }
+      .review {
+        margin-bottom: 6px;
+      }
+      .last-purchased,
+      .bonds-cleared {
+        margin-top: 16px;
+        font-size: 13px;
+        padding-left: 0;
+      }
+      .ip-display {
+        margin-top: 12px;
+        font-size: 13px;
+        color: #555;
+      }
+      .controls {
+        margin-bottom: 12px;
+      }
+      .controls label {
+        margin-right: 8px;
       }
     </style>
   </head>
@@ -78,127 +67,166 @@
     <div class="wrap">
       <div class="left">
         <h1>Marketplace (Demo)</h1>
-        <p>
-          Search: <input type="text" id="q" placeholder="type to filter..." />
-        </p>
+        <div class="controls">
+          <label
+            >Search: <input type="text" id="q" placeholder="type to filter..."
+          /></label>
+          <label
+            >Sort by price:
+            <select id="sort">
+              <option value="none">None</option>
+              <option value="asc">Low → High</option>
+              <option value="desc">High → Low</option>
+            </select>
+          </label>
+          <label
+            ><input type="checkbox" id="filterPurchased" /> Show only last
+            purchased</label
+          >
+        </div>
+
         <hr />
         <div id="list"></div>
         <hr />
-        <p>
-          <small
-            >All items are legal novelty / prop / collectible / fictional
-            dataset entries.</small
-          >
-        </p>
       </div>
+
       <div class="right">
-        <strong>Live Chat (Fictional)</strong>
-        <div class="chat-box" id="chat">
-          <!-- fake chat -->
+        <strong>IP Address (Demo)</strong>
+        <div class="ip-display">192.0.2.42</div>
+
+        <div class="last-purchased">
+          <strong>Last Purchased Items (Demo)</strong>
+          <ul id="purchasedList">
+            <li>Movie Prop Currency — US Style (SPECIMEN)</li>
+            <li>Educational Play Money Set — Classroom</li>
+            <li>Issuer A — 2030 3.00% Bond (Placeholder)</li>
+          </ul>
         </div>
-        <div class="chat-input">
-          <input type="text" placeholder="Type a message..." />
-          <button>Send</button>
+
+        <div class="bonds-cleared">
+          <strong>Bonds Cleared (Demo)</strong>
+          <ul id="clearedBonds">
+            <li>Issuer B — 2028 2.50% Bond</li>
+            <li>Issuer C — 2040 4.10% Note</li>
+            <li>Issuer D — 2035 3.75% Bond</li>
+          </ul>
         </div>
       </div>
     </div>
 
     <script>
-      const CHAT = [
-        { u: "anon42", m: "anyone tried the archival facsimile?" },
-        { u: "mk9", m: "feeling avant garde" },
-        { u: "demo", m: "base36" },
-        { u: "guest", m: "all legal" },
+      const LAST_PURCHASED_TITLES = [
+        "(SPECIMEN)",
+        "Educational Play Money Set — Classroom",
+        "Issuer A — 2030 3.00% Bond (Placeholder)",
       ];
-
-      const chat = document.getElementById("chat");
-
-      function addChatLine(user, msg) {
-        const line = document.createElement("div");
-        line.className = "chat-line";
-        line.innerHTML = `<div class="chat-ava"></div><div><strong>${user}</strong>: ${msg}</div>`;
-        chat.appendChild(line);
-        chat.scrollTop = chat.scrollHeight;
-      }
-
-      // initial chat
-      CHAT.forEach((c) => addChatLine(c.u, c.m));
-
-      // fake timed messages
-      const FAKE_MSGS = [
-        { u: "demo", m: "remember, all items are legal / demo only." },
-        { u: "guest2", m: "these placeholders are useful for prototyping." },
-        { u: "anon42", m: "type shit." },
-        { u: "mk9", m: "lol." },
-        { u: "demo", m: "fye fye fye." },
-      ];
-
-      let i = 0;
-      setInterval(() => {
-        addChatLine(FAKE_MSGS[i].u, FAKE_MSGS[i].m);
-        i = (i + 1) % FAKE_MSGS.length;
-      }, 3000);
 
       const ITEMS = [
         {
           title: "(SPECIMEN)",
           price: 24.99,
           note: "For film/stage. Clearly marked.",
+          reviews: [
+            { text: "Very realistic for props!", stars: 5 },
+            { text: "Good quality, safe for filming.", stars: 4 },
+          ],
         },
         {
           title: "Vintage Banknote Reproduction (Collectible)",
           price: 59.0,
           note: "Replica for collection, not tender.",
+          reviews: [
+            { text: "Looks authentic in the album.", stars: 5 },
+            { text: "Great collectible item.", stars: 4 },
+          ],
         },
         {
           title: "Educational Play Money Set — Classroom",
           price: 12.5,
           note: "For teaching only.",
+          reviews: [
+            { text: "Kids love it!", stars: 5 },
+            { text: "Perfect for counting exercises.", stars: 4 },
+          ],
         },
         {
           title: "Art Print — Stylized Banknote Series #3",
           price: 45.0,
           note: "Fine art print.",
+          reviews: [
+            { text: "Beautiful print.", stars: 5 },
+            { text: "Nice colors, good framing.", stars: 4 },
+          ],
         },
         {
           title: "Prop Euro Notes — Theater Pack (SPECIMEN)",
           price: 29.99,
           note: "For film/stage. Clearly marked.",
+          reviews: [
+            { text: "Worked well for the play.", stars: 5 },
+            { text: "Easy to handle props.", stars: 4 },
+          ],
         },
         {
           title: "Historical Note Replica — Educational Display",
           price: 39.0,
           note: "Replica with documentation.",
+          reviews: [
+            { text: "Great for display.", stars: 5 },
+            { text: "Accurate reproduction.", stars: 4 },
+          ],
         },
         {
           title: "Vintage Bond Certificate Reproduction (Archival Facsimile)",
           price: 72.0,
           note: "High-resolution facsimile for display/education. Not a negotiable instrument.",
+          reviews: [
+            { text: "Looks very professional.", stars: 5 },
+            { text: "Nice for teaching finance classes.", stars: 4 },
+          ],
         },
         {
           title: "Issuer A — 2030 3.00% Bond (Placeholder)",
           price: 100.0,
           note: "Fictional dataset entry for UI prototyping only.",
+          reviews: [
+            { text: "Good demo data.", stars: 4 },
+            { text: "Useful for testing layouts.", stars: 5 },
+          ],
         },
         {
           title: "Issuer B — 2028 2.50% Bond (Sample Data)",
           price: 100.0,
           note: "Not a real instrument. Training/example only.",
+          reviews: [
+            { text: "Clear demo info.", stars: 4 },
+            { text: "Great for showing bond fields.", stars: 4 },
+          ],
         },
         {
           title: "Issuer C — 2040 4.10% Note (Demo)",
           price: 100.0,
           note: "Synthetic asset for mock interface states.",
+          reviews: [
+            { text: "Good for mock UI.", stars: 4 },
+            { text: "Helps visualize multiple items.", stars: 5 },
+          ],
         },
         {
           title: "Issuer D — 2035 3.75% Bond (Fictional)",
           price: 100.0,
           note: "Non-negotiable. Included for layout/testing.",
+          reviews: [
+            { text: "Nice placeholder.", stars: 4 },
+            { text: "Fits in the grid layout.", stars: 4 },
+          ],
         },
       ];
 
       const list = document.getElementById("list");
       const q = document.getElementById("q");
+      const sortSelect = document.getElementById("sort");
+      const filterCheckbox = document.getElementById("filterPurchased");
 
       function render(arr) {
         list.innerHTML = "";
@@ -208,27 +236,48 @@
         }
         arr.forEach((it) => {
           const div = document.createElement("div");
-          div.style.marginBottom = "16px";
+          div.style.marginBottom = "20px";
           div.innerHTML = `
       <div><strong>${it.title}</strong> — $${it.price.toFixed(2)}</div>
       <div><em>${it.note}</em></div>
       <div class="img-placeholder"></div>
+      <div class="reviews"><strong>Reviews:</strong>
+        ${it.reviews
+          .map(
+            (r) =>
+              `<div class="review">- ${"★".repeat(r.stars)} ${r.text}</div>`
+          )
+          .join("")}
+      </div>
     `;
           list.appendChild(div);
         });
       }
 
-      function apply() {
-        const v = q.value.toLowerCase();
-        const out = ITEMS.filter(
-          (i) =>
-            i.title.toLowerCase().includes(v) ||
-            i.note.toLowerCase().includes(v)
-        );
-        render(out);
+      function applyFilters() {
+        let filtered = ITEMS.filter((i) => {
+          const matchSearch =
+            i.title.toLowerCase().includes(q.value.toLowerCase()) ||
+            i.note.toLowerCase().includes(q.value.toLowerCase()) ||
+            i.reviews.some((r) =>
+              r.text.toLowerCase().includes(q.value.toLowerCase())
+            );
+          const matchPurchased =
+            !filterCheckbox.checked || LAST_PURCHASED_TITLES.includes(i.title);
+          return matchSearch && matchPurchased;
+        });
+
+        const sortVal = sortSelect.value;
+        if (sortVal === "asc") filtered.sort((a, b) => a.price - b.price);
+        if (sortVal === "desc") filtered.sort((a, b) => b.price - a.price);
+
+        render(filtered);
       }
 
-      q.addEventListener("input", apply);
+      q.addEventListener("input", applyFilters);
+      sortSelect.addEventListener("change", applyFilters);
+      filterCheckbox.addEventListener("change", applyFilters);
+
       render(ITEMS);
     </script>
   </body>
