@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Marketplace Demo</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: Helvetica, Arial, sans-serif;
+      }
+      header {
+        background: #eee;
+        padding: 10px 16px;
+        border-bottom: 1px solid #ccc;
+        font-weight: bold;
+      }
+      .wrap {
+        display: flex;
+        align-items: flex-start;
+      }
+      .left {
+        width: 75%;
+        padding: 16px;
+      }
+      .right {
+        width: 25%;
+        padding: 16px;
+        border-left: 1px solid #ddd;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+      }
+      .chat-box {
+        height: 200px;
+        overflow-y: auto;
+        font-size: 14px;
+        line-height: 1.4;
+        flex-grow: 1;
+      }
+      .chat-line {
+        display: flex;
+        align-items: center;
+        margin-bottom: 6px;
+      }
+      .chat-ava {
+        width: 14px;
+        height: 14px;
+        background: #ccc;
+        border-radius: 50%;
+        margin-right: 6px;
+        flex-shrink: 0;
+      }
+      .chat-input {
+        margin-top: 6px;
+        display: flex;
+      }
+      .chat-input input {
+        flex: 1;
+        padding: 6px;
+        font-size: 14px;
+      }
+      .chat-input button {
+        padding: 6px 10px;
+        margin-left: 4px;
+        font-size: 14px;
+      }
+      .img-placeholder {
+        width: 120px;
+        height: 80px;
+        background: #ccc;
+        margin-top: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>Marketplace Demo</header>
+
+    <div class="wrap">
+      <div class="left">
+        <h1>Marketplace (Demo)</h1>
+        <p>
+          Search: <input type="text" id="q" placeholder="type to filter..." />
+        </p>
+        <hr />
+        <div id="list"></div>
+        <hr />
+        <p>
+          <small
+            >All items are legal novelty / prop / collectible / fictional
+            dataset entries.</small
+          >
+        </p>
+      </div>
+      <div class="right">
+        <strong>Live Chat (Fictional)</strong>
+        <div class="chat-box" id="chat">
+          <!-- fake chat -->
+        </div>
+        <div class="chat-input">
+          <input type="text" placeholder="Type a message..." />
+          <button>Send</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const CHAT = [
+        { u: "anon42", m: "anyone tried the archival facsimile?" },
+        { u: "mk9", m: "feeling avant garde" },
+        { u: "demo", m: "base36" },
+        { u: "guest", m: "all legal" },
+      ];
+
+      const chat = document.getElementById("chat");
+
+      function addChatLine(user, msg) {
+        const line = document.createElement("div");
+        line.className = "chat-line";
+        line.innerHTML = `<div class="chat-ava"></div><div><strong>${user}</strong>: ${msg}</div>`;
+        chat.appendChild(line);
+        chat.scrollTop = chat.scrollHeight;
+      }
+
+      // initial chat
+      CHAT.forEach((c) => addChatLine(c.u, c.m));
+
+      // fake timed messages
+      const FAKE_MSGS = [
+        { u: "demo", m: "remember, all items are legal / demo only." },
+        { u: "guest2", m: "these placeholders are useful for prototyping." },
+        { u: "anon42", m: "type shit." },
+        { u: "mk9", m: "lol." },
+        { u: "demo", m: "fye fye fye." },
+      ];
+
+      let i = 0;
+      setInterval(() => {
+        addChatLine(FAKE_MSGS[i].u, FAKE_MSGS[i].m);
+        i = (i + 1) % FAKE_MSGS.length;
+      }, 3000);
+
+      const ITEMS = [
+        {
+          title: "(SPECIMEN)",
+          price: 24.99,
+          note: "For film/stage. Clearly marked.",
+        },
+        {
+          title: "Vintage Banknote Reproduction (Collectible)",
+          price: 59.0,
+          note: "Replica for collection, not tender.",
+        },
+        {
+          title: "Educational Play Money Set — Classroom",
+          price: 12.5,
+          note: "For teaching only.",
+        },
+        {
+          title: "Art Print — Stylized Banknote Series #3",
+          price: 45.0,
+          note: "Fine art print.",
+        },
+        {
+          title: "Prop Euro Notes — Theater Pack (SPECIMEN)",
+          price: 29.99,
+          note: "For film/stage. Clearly marked.",
+        },
+        {
+          title: "Historical Note Replica — Educational Display",
+          price: 39.0,
+          note: "Replica with documentation.",
+        },
+        {
+          title: "Vintage Bond Certificate Reproduction (Archival Facsimile)",
+          price: 72.0,
+          note: "High-resolution facsimile for display/education. Not a negotiable instrument.",
+        },
+        {
+          title: "Issuer A — 2030 3.00% Bond (Placeholder)",
+          price: 100.0,
+          note: "Fictional dataset entry for UI prototyping only.",
+        },
+        {
+          title: "Issuer B — 2028 2.50% Bond (Sample Data)",
+          price: 100.0,
+          note: "Not a real instrument. Training/example only.",
+        },
+        {
+          title: "Issuer C — 2040 4.10% Note (Demo)",
+          price: 100.0,
+          note: "Synthetic asset for mock interface states.",
+        },
+        {
+          title: "Issuer D — 2035 3.75% Bond (Fictional)",
+          price: 100.0,
+          note: "Non-negotiable. Included for layout/testing.",
+        },
+      ];
+
+      const list = document.getElementById("list");
+      const q = document.getElementById("q");
+
+      function render(arr) {
+        list.innerHTML = "";
+        if (!arr.length) {
+          list.textContent = "(no matching items)";
+          return;
+        }
+        arr.forEach((it) => {
+          const div = document.createElement("div");
+          div.style.marginBottom = "16px";
+          div.innerHTML = `
+      <div><strong>${it.title}</strong> — $${it.price.toFixed(2)}</div>
+      <div><em>${it.note}</em></div>
+      <div class="img-placeholder"></div>
+    `;
+          list.appendChild(div);
+        });
+      }
+
+      function apply() {
+        const v = q.value.toLowerCase();
+        const out = ITEMS.filter(
+          (i) =>
+            i.title.toLowerCase().includes(v) ||
+            i.note.toLowerCase().includes(v)
+        );
+        render(out);
+      }
+
+      q.addEventListener("input", apply);
+      render(ITEMS);
+    </script>
+  </body>
+</html>
