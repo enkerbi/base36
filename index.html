@@ -6,34 +6,94 @@
     <style>
       body {
         margin: 0;
-        font-family: Helvetica, Arial, sans-serif;
+        font-family: "Times New Roman", Times, serif;
       }
-      header {
-        background: #eee;
-        padding: 10px 16px;
-        border-bottom: 1px solid #ccc;
+
+      /* Cart display at top-right */
+      .cart {
         font-weight: bold;
+        font-size: 18px;
+        position: fixed;
+        top: 16px;
+        right: 16px;
+        z-index: 1000;
       }
-      .wrap {
-        display: flex;
-        align-items: flex-start;
-      }
-      .left {
-        width: 75%;
+
+      /* Content below cart */
+      .content {
         padding: 16px;
+        margin-top: 0;
       }
-      .right {
-        width: 25%;
+
+      /* Top banner with two columns */
+      .top-banner {
+        width: 100%;
+        background: #fff;
         padding: 16px;
-        border-left: 1px solid #ddd;
         box-sizing: border-box;
+        margin-bottom: 16px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px; /* spacing between columns */
       }
+
+      .top-banner .ip-display {
+        flex-basis: 100%; /* IP address full width on top */
+        margin-bottom: 12px;
+        font-size: 13px;
+      }
+
+      .top-banner .column {
+        flex: 1 1 100px; /* two columns, min width 300px */
+      }
+
+      .top-banner ul {
+        margin: 0;
+        padding-left: 16px;
+        margin-bottom: 150px;
+      }
+
+      /* Search controls */
+      .controls {
+        margin-bottom: 40px;
+      }
+      .controls label {
+        margin-right: 8px;
+        font-size: 14px;
+      }
+
+      /* Marketplace grid */
+      #list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+        grid-gap: 20px;
+        max-width: 1200px; /* ensures equal left/right margins */
+
+        margin-left: 40px;
+      }
+      #list > div {
+        display: block;
+        width: 420px;
+        white-space: normal;
+        text-align: center;
+      }
+
+      /* Image placeholders */
       .img-placeholder {
-        width: 120px;
-        height: 80px;
+        width: 400px;
+        height: 400px;
         background: #ccc;
-        margin-top: 6px;
+        margin: 0 auto 8px auto;
+        cursor: pointer;
       }
+
+      /* Add to cart button */
+      button.add-cart {
+        cursor: pointer;
+        font-size: 14px;
+      }
+
+      /* Reviews */
       .reviews {
         margin-top: 6px;
         padding-left: 12px;
@@ -42,243 +102,92 @@
       .review {
         margin-bottom: 6px;
       }
-      .last-purchased,
-      .bonds-cleared {
-        margin-top: 16px;
-        font-size: 13px;
-        padding-left: 0;
-      }
-      .ip-display {
-        margin-top: 12px;
-        font-size: 13px;
-        color: #555;
-      }
-      .controls {
-        margin-bottom: 12px;
-      }
-      .controls label {
-        margin-right: 8px;
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .img-placeholder {
+          width: 100%;
+          height: auto;
+        }
+        .top-banner {
+          flex-direction: column;
+        }
       }
     </style>
   </head>
   <body>
-    <header>Marketplace Demo</header>
+    <!-- Cart display -->
+    <div class="cart" id="cart">[cart:0]</div>
 
-    <div class="wrap">
-      <div class="left">
-        <h1>Marketplace (Demo)</h1>
-        <div class="controls">
-          <label
-            >Search: <input type="text" id="q" placeholder="type to filter..."
-          /></label>
-          <label
-            >Sort by price:
-            <select id="sort">
-              <option value="none">None</option>
-              <option value="asc">Low → High</option>
-              <option value="desc">High → Low</option>
-            </select>
-          </label>
-          <label
-            ><input type="checkbox" id="filterPurchased" /> Show only last
-            purchased</label
-          >
+    <div class="content">
+      <!-- IP / Last Purchased / Bonds Sold -->
+      <div class="top-banner">
+        <div class="ip-display">
+          <strong>IP Address (Demo):</strong> 192.0.2.42
         </div>
 
-        <hr />
-        <div id="list"></div>
-        <hr />
-      </div>
-
-      <div class="right">
-        <strong>IP Address (Demo)</strong>
-        <div class="ip-display">192.0.2.42</div>
-
-        <div class="last-purchased">
+        <div class="column last-purchased">
           <strong>Last Purchased Items (Demo)</strong>
-          <ul id="purchasedList">
-            <li>Movie Prop Currency — US Style (SPECIMEN)</li>
+          <ul>
+            <li>Movie Prop Currency — US Style</li>
             <li>Educational Play Money Set — Classroom</li>
-            <li>Issuer A — 2030 3.00% Bond (Placeholder)</li>
           </ul>
         </div>
 
-        <div class="bonds-cleared">
-          <strong>Bonds Cleared (Demo)</strong>
-          <ul id="clearedBonds">
+        <div class="column bonds-sold">
+          <strong>Bonds Sold (Demo)</strong>
+          <ul>
             <li>Issuer B — 2028 2.50% Bond</li>
             <li>Issuer C — 2040 4.10% Note</li>
-            <li>Issuer D — 2035 3.75% Bond</li>
           </ul>
         </div>
       </div>
+
+      <!-- Search bar -->
+      <div class="controls">
+        <label
+          >Search: <input type="text" id="q" placeholder="type to filter..."
+        /></label>
+      </div>
+
+      <!-- Marketplace items -->
+      <div id="list"></div>
     </div>
 
     <script>
-      const LAST_PURCHASED_TITLES = [
-        "(SPECIMEN)",
-        "Educational Play Money Set — Classroom",
-        "Issuer A — 2030 3.00% Bond (Placeholder)",
-      ];
-
-      const ITEMS = [
-        {
-          title: "(SPECIMEN)",
-          price: 24.99,
-          note: "For film/stage. Clearly marked.",
-          reviews: [
-            { text: "Very realistic for props!", stars: 5 },
-            { text: "Good quality, safe for filming.", stars: 4 },
-          ],
-        },
-        {
-          title: "Vintage Banknote Reproduction (Collectible)",
-          price: 59.0,
-          note: "Replica for collection, not tender.",
-          reviews: [
-            { text: "Looks authentic in the album.", stars: 5 },
-            { text: "Great collectible item.", stars: 4 },
-          ],
-        },
-        {
-          title: "Educational Play Money Set — Classroom",
-          price: 12.5,
-          note: "For teaching only.",
-          reviews: [
-            { text: "Kids love it!", stars: 5 },
-            { text: "Perfect for counting exercises.", stars: 4 },
-          ],
-        },
-        {
-          title: "Art Print — Stylized Banknote Series #3",
-          price: 45.0,
-          note: "Fine art print.",
-          reviews: [
-            { text: "Beautiful print.", stars: 5 },
-            { text: "Nice colors, good framing.", stars: 4 },
-          ],
-        },
-        {
-          title: "Prop Euro Notes — Theater Pack (SPECIMEN)",
-          price: 29.99,
-          note: "For film/stage. Clearly marked.",
-          reviews: [
-            { text: "Worked well for the play.", stars: 5 },
-            { text: "Easy to handle props.", stars: 4 },
-          ],
-        },
-        {
-          title: "Historical Note Replica — Educational Display",
-          price: 39.0,
-          note: "Replica with documentation.",
-          reviews: [
-            { text: "Great for display.", stars: 5 },
-            { text: "Accurate reproduction.", stars: 4 },
-          ],
-        },
-        {
-          title: "Vintage Bond Certificate Reproduction (Archival Facsimile)",
-          price: 72.0,
-          note: "High-resolution facsimile for display/education. Not a negotiable instrument.",
-          reviews: [
-            { text: "Looks very professional.", stars: 5 },
-            { text: "Nice for teaching finance classes.", stars: 4 },
-          ],
-        },
-        {
-          title: "Issuer A — 2030 3.00% Bond (Placeholder)",
-          price: 100.0,
-          note: "Fictional dataset entry for UI prototyping only.",
-          reviews: [
-            { text: "Good demo data.", stars: 4 },
-            { text: "Useful for testing layouts.", stars: 5 },
-          ],
-        },
-        {
-          title: "Issuer B — 2028 2.50% Bond (Sample Data)",
-          price: 100.0,
-          note: "Not a real instrument. Training/example only.",
-          reviews: [
-            { text: "Clear demo info.", stars: 4 },
-            { text: "Great for showing bond fields.", stars: 4 },
-          ],
-        },
-        {
-          title: "Issuer C — 2040 4.10% Note (Demo)",
-          price: 100.0,
-          note: "Synthetic asset for mock interface states.",
-          reviews: [
-            { text: "Good for mock UI.", stars: 4 },
-            { text: "Helps visualize multiple items.", stars: 5 },
-          ],
-        },
-        {
-          title: "Issuer D — 2035 3.75% Bond (Fictional)",
-          price: 100.0,
-          note: "Non-negotiable. Included for layout/testing.",
-          reviews: [
-            { text: "Nice placeholder.", stars: 4 },
-            { text: "Fits in the grid layout.", stars: 4 },
-          ],
-        },
-      ];
+      // Sample items
+      const ITEMS = Array.from({ length: 10 }, (_, i) => ({
+        title: `Item ${i + 1}`,
+        note: "Demo product description",
+        reviews: [{ text: "Good!", stars: 4 }],
+      }));
 
       const list = document.getElementById("list");
-      const q = document.getElementById("q");
-      const sortSelect = document.getElementById("sort");
-      const filterCheckbox = document.getElementById("filterPurchased");
+      const cart = document.getElementById("cart");
+      let cartCount = 0;
 
-      function render(arr) {
-        list.innerHTML = "";
-        if (!arr.length) {
-          list.textContent = "(no matching items)";
-          return;
-        }
-        arr.forEach((it) => {
-          const div = document.createElement("div");
-          div.style.marginBottom = "20px";
-          div.innerHTML = `
-      <div><strong>${it.title}</strong> — $${it.price.toFixed(2)}</div>
-      <div><em>${it.note}</em></div>
-      <div class="img-placeholder"></div>
-      <div class="reviews"><strong>Reviews:</strong>
-        ${it.reviews
-          .map(
-            (r) =>
-              `<div class="review">- ${"★".repeat(r.stars)} ${r.text}</div>`
-          )
-          .join("")}
-      </div>
-    `;
-          list.appendChild(div);
+      // Render items
+      ITEMS.forEach((it) => {
+        const div = document.createElement("div");
+        div.innerHTML = `
+    <div><strong>${it.title}</strong></div>
+    <div><em>${it.note}</em></div>
+    <div class="img-placeholder" onclick="window.open('https://via.placeholder.com/400','_blank')"></div>
+    <button class="add-cart">Add to Cart</button>
+    <div class="reviews"><strong>Reviews:</strong>${it.reviews
+      .map(
+        (r) => `<div class="review">- ${"★".repeat(r.stars)} ${r.text}</div>`
+      )
+      .join("")}</div>
+  `;
+        list.appendChild(div);
+
+        // Add to cart functionality
+        div.querySelector(".add-cart").addEventListener("click", () => {
+          cartCount++;
+          cart.textContent = `[cart:${cartCount}]`;
         });
-      }
-
-      function applyFilters() {
-        let filtered = ITEMS.filter((i) => {
-          const matchSearch =
-            i.title.toLowerCase().includes(q.value.toLowerCase()) ||
-            i.note.toLowerCase().includes(q.value.toLowerCase()) ||
-            i.reviews.some((r) =>
-              r.text.toLowerCase().includes(q.value.toLowerCase())
-            );
-          const matchPurchased =
-            !filterCheckbox.checked || LAST_PURCHASED_TITLES.includes(i.title);
-          return matchSearch && matchPurchased;
-        });
-
-        const sortVal = sortSelect.value;
-        if (sortVal === "asc") filtered.sort((a, b) => a.price - b.price);
-        if (sortVal === "desc") filtered.sort((a, b) => b.price - a.price);
-
-        render(filtered);
-      }
-
-      q.addEventListener("input", applyFilters);
-      sortSelect.addEventListener("change", applyFilters);
-      filterCheckbox.addEventListener("change", applyFilters);
-
-      render(ITEMS);
+      });
     </script>
   </body>
 </html>
